@@ -1,0 +1,37 @@
+import { RrppCommission } from "../rrppCommission/RrppCommission";
+import { RrppLiquidation } from "../rrppLiquidation/RrppLiquidation";
+import { Purchase } from "../purchase/Purchase";
+import { RrppReward } from "../rrppReward/RrppReward";
+import { RrppRewardEarned } from "../rrppRewardEarned/RrppRewardEarned";
+import { RrppEvent } from "../rrppEvent/RrppEvent";
+import { RrppPromoter } from "../rrppPromoter/RrppPromoter";
+import { RrppSupervisorCommission } from "../rrppSupervisorCommission/RrppSupervisorCommission";
+import { RrppSupervisorLiquidation } from "../rrppSupervisorLiquidation/RrppSupervisorLiquidation";
+import { UserAccount } from "../userAccount/UserAccount";
+
+export type Rrpp = {
+  code: string;
+  commissions?: Array<RrppCommission>;
+  createdAt: Date;
+  email: string;
+  firstName: string;
+  id: string;
+  isSupervisor: boolean;
+  lastName: string;
+  liquidations?: Array<RrppLiquidation>;
+  phone: string | null;
+  purchases?: Array<Purchase>;
+  qrCode: string | null;
+  rewards?: Array<RrppReward>;
+  rewardsEarned?: Array<RrppRewardEarned>;
+  rrppEvents?: Array<RrppEvent>;
+  rrppPromoters?: Array<RrppPromoter>;
+  subordinateCommissions?: Array<RrppSupervisorCommission>;
+  subordinates?: Array<Rrpp>;
+  supervisionLiquidations?: Array<RrppLiquidation>;
+  supervisor?: Rrpp | null;
+  supervisorCommissions?: Array<RrppSupervisorCommission>;
+  supervisorLiquidations?: Array<RrppSupervisorLiquidation>;
+  updatedAt: Date;
+  userAccount?: UserAccount | null;
+};

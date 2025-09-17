@@ -1,0 +1,30 @@
+import { AddressUpdateManyWithoutPromotersInput } from "./AddressUpdateManyWithoutPromotersInput";
+import { PromoterConfigWhereUniqueInput } from "../promoterConfig/PromoterConfigWhereUniqueInput";
+import { EventUpdateManyWithoutPromotersInput } from "./EventUpdateManyWithoutPromotersInput";
+import { PaymentMethodUpdateManyWithoutPromotersInput } from "./PaymentMethodUpdateManyWithoutPromotersInput";
+import { PurchaseUpdateManyWithoutPromotersInput } from "./PurchaseUpdateManyWithoutPromotersInput";
+import { RrppCommissionUpdateManyWithoutPromotersInput } from "./RrppCommissionUpdateManyWithoutPromotersInput";
+import { RrppPromoterUpdateManyWithoutPromotersInput } from "./RrppPromoterUpdateManyWithoutPromotersInput";
+import { RrppSupervisorCommissionUpdateManyWithoutPromotersInput } from "./RrppSupervisorCommissionUpdateManyWithoutPromotersInput";
+import { UserAccountUpdateManyWithoutPromotersInput } from "./UserAccountUpdateManyWithoutPromotersInput";
+
+export type PromoterUpdateInput = {
+  addresses?: AddressUpdateManyWithoutPromotersInput;
+  cifNif?: string | null;
+  configField?: PromoterConfigWhereUniqueInput | null;
+  email?: string;
+  events?: EventUpdateManyWithoutPromotersInput;
+  legalName?: string | null;
+  logoUrl?: string | null;
+  name?: string;
+  paymentMethods?: PaymentMethodUpdateManyWithoutPromotersInput;
+  phone?: string | null;
+  purchase?: PurchaseUpdateManyWithoutPromotersInput;
+  rrppCommission?: RrppCommissionUpdateManyWithoutPromotersInput;
+  rrppPromoters?: RrppPromoterUpdateManyWithoutPromotersInput;
+  rrppSupervisorCommission?: RrppSupervisorCommissionUpdateManyWithoutPromotersInput;
+  status?: "active" | "inactive" | "suspended";
+  subdomain?: string;
+  userAccounts?: UserAccountUpdateManyWithoutPromotersInput;
+  website?: string | null;
+};

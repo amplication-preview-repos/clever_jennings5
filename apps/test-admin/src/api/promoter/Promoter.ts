@@ -1,0 +1,33 @@
+import { Address } from "../address/Address";
+import { PromoterConfig } from "../promoterConfig/PromoterConfig";
+import { Event } from "../event/Event";
+import { PaymentMethod } from "../paymentMethod/PaymentMethod";
+import { Purchase } from "../purchase/Purchase";
+import { RrppCommission } from "../rrppCommission/RrppCommission";
+import { RrppPromoter } from "../rrppPromoter/RrppPromoter";
+import { RrppSupervisorCommission } from "../rrppSupervisorCommission/RrppSupervisorCommission";
+import { UserAccount } from "../userAccount/UserAccount";
+
+export type Promoter = {
+  addresses?: Array<Address>;
+  cifNif: string | null;
+  configField?: PromoterConfig | null;
+  createdAt: Date;
+  email: string;
+  events?: Array<Event>;
+  id: string;
+  legalName: string | null;
+  logoUrl: string | null;
+  name: string;
+  paymentMethods?: Array<PaymentMethod>;
+  phone: string | null;
+  purchase?: Array<Purchase>;
+  rrppCommission?: Array<RrppCommission>;
+  rrppPromoters?: Array<RrppPromoter>;
+  rrppSupervisorCommission?: Array<RrppSupervisorCommission>;
+  status?: "active" | "inactive" | "suspended";
+  subdomain: string;
+  updatedAt: Date;
+  userAccounts?: Array<UserAccount>;
+  website: string | null;
+};

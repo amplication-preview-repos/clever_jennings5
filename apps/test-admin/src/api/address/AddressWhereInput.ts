@@ -1,0 +1,31 @@
+import { StringNullableFilter } from "../../util/StringNullableFilter";
+import { StringFilter } from "../../util/StringFilter";
+import { DateTimeFilter } from "../../util/DateTimeFilter";
+import { CustomerWhereUniqueInput } from "../customer/CustomerWhereUniqueInput";
+import { EventWhereUniqueInput } from "../event/EventWhereUniqueInput";
+import { BooleanFilter } from "../../util/BooleanFilter";
+import { FloatNullableFilter } from "../../util/FloatNullableFilter";
+import { PromoterWhereUniqueInput } from "../promoter/PromoterWhereUniqueInput";
+
+export type AddressWhereInput = {
+  addressType?: "billing" | "venue" | "shipping" | "other";
+  apartmentUnit?: StringNullableFilter;
+  city?: StringFilter;
+  country?: StringFilter;
+  createdAt?: DateTimeFilter;
+  customer?: CustomerWhereUniqueInput;
+  event?: EventWhereUniqueInput;
+  formattedAddress?: StringNullableFilter;
+  id?: StringFilter;
+  isPrimary?: BooleanFilter;
+  isValidated?: BooleanFilter;
+  label?: StringNullableFilter;
+  latitude?: FloatNullableFilter;
+  longitude?: FloatNullableFilter;
+  postalCode?: StringFilter;
+  promoter?: PromoterWhereUniqueInput;
+  stateProvince?: StringFilter;
+  streetAddress?: StringFilter;
+  streetNumber?: StringNullableFilter;
+  updatedAt?: DateTimeFilter;
+};

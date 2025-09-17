@@ -1,0 +1,718 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DB_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Promoter {
+  addresses                Address[]
+  cifNif                   String?                    @map("cif_nif") @db.VarChar(20)
+  configField              PromoterConfig?
+  createdAt                DateTime                   @default(now()) @map("created_at") @db.Timestamp
+  email                    String                     @db.VarChar(255)
+  events                   Event[]
+  id                       String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  legalName                String?                    @map("legal_name") @db.VarChar(255)
+  logoUrl                  String?                    @map("logo_url") @db.VarChar(500)
+  name                     String                     @db.VarChar(255)
+  paymentMethods           PaymentMethod[]
+  phone                    String?                    @db.VarChar(20)
+  purchase                 Purchase[]
+  rrppCommission           RrppCommission[]
+  rrppPromoters            RrppPromoter[]
+  rrppSupervisorCommission RrppSupervisorCommission[]
+  status                   EnumPromoterStatus         @default(active)
+  subdomain                String                     @unique @db.VarChar(100)
+  updatedAt                DateTime                   @updatedAt @map("updated_at") @db.Timestamp
+  userAccounts             UserAccount[]
+  website                  String?                    @db.VarChar(255)
+
+  @@map("promoters")
+}
+
+model PromoterConfig {
+  createdAt              DateTime                                @default(now()) @map("created_at") @db.Timestamp
+  defaultCurrency        String                                  @default("EUR") @map("default_currency") @db.VarChar(3)
+  defaultPaymentGateway  EnumPromoterConfigDefaultPaymentGateway @default(stripe) @map("default_payment_gateway")
+  generalTermsConditions String?                                 @map("general_terms_conditions") @db.Text
+  id                     String                                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  notificationSettings   Json?                                   @map("notification_settings")
+  privacyPolicy          String?                                 @map("privacy_policy") @db.Text
+  promoter               Promoter                                @relation(fields: [promoterId], references: [id])
+  promoterId             String                                  @unique
+  themeSettings          Json?                                   @map("theme_settings")
+  updatedAt              DateTime                                @updatedAt @map("updated_at") @db.Timestamp
+
+  @@map("promoter_configs")
+}
+
+model Event {
+  addresses             Address[]
+  cancellations         EventCancellation[]
+  category              EventCategory?      @relation(fields: [categoryId], references: [id])
+  categoryId            String?
+  createdAt             DateTime            @default(now()) @map("created_at") @db.Timestamp
+  description           String?             @db.Text
+  endDate               DateTime?           @map("end_date") @db.Timestamp
+  entries               Entry[]
+  eventType             EnumEventEventType  @default(single) @map("event_type")
+  id                    String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  invitation            Invitation[]
+  invitationConfigs     InvitationConfig[]
+  mainImageUrl          String?             @map("main_image_url") @db.VarChar(500)
+  maxTicketsPerPurchase Int                 @default(10) @map("max_tickets_per_purchase")
+  name                  String              @db.VarChar(255)
+  promoter              Promoter            @relation(fields: [promoterId], references: [id])
+  promoterId            String
+  publicationDate       DateTime?           @map("publication_date") @db.Timestamp
+  purchases             Purchase[]
+  rewardConfigs         RrppRewardConfig[]
+  rewards               RrppReward[]
+  rewardsEarned         RrppRewardEarned[]
+  rrppEvents            RrppEvent[]
+  salesEndDate          DateTime?           @map("sales_end_date") @db.Timestamp
+  startDate             DateTime            @map("start_date") @db.Timestamp
+  status                EnumEventStatus     @default(draft)
+  ticketTypes           TicketType[]
+  updatedAt             DateTime            @updatedAt @map("updated_at") @db.Timestamp
+  visibility            EnumEventVisibility @default(public)
+
+  @@map("events")
+}
+
+model EventCategory {
+  color       String   @default("#000000") @db.VarChar(7)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp
+  description String?  @db.Text
+  events      Event[]
+  icon        String?  @db.VarChar(100)
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name        String   @db.VarChar(100)
+
+  @@map("event_categories")
+}
+
+model TicketType {
+  availability              TicketAvailability?
+  basePrice                 Decimal                    @map("base_price") @db.Decimal(10, 2)
+  createdAt                 DateTime                   @default(now()) @map("created_at") @db.Timestamp
+  description               String?                    @db.Text
+  entries                   Entry[]
+  event                     Event                      @relation(fields: [eventId], references: [id])
+  eventId                   String
+  id                        String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  invitation                Invitation[]
+  invitationConfigs         InvitationConfig[]
+  isNominative              Boolean                    @default(false) @map("is_nominative")
+  maxPurchaseDate           DateTime?                  @map("max_purchase_date") @db.Timestamp
+  name                      String                     @db.VarChar(255)
+  priceTiers                PriceTier[]
+  rrppCommissions           RrppCommission[]
+  rrppSupervisorCommissions RrppSupervisorCommission[]
+  status                    EnumTicketTypeStatus       @default(active)
+  updatedAt                 DateTime                   @updatedAt @map("updated_at") @db.Timestamp
+
+  @@map("ticket_types")
+}
+
+model Entry {
+  attendeeDni       String?            @map("attendee_dni") @db.VarChar(20)
+  attendeeEmail     String?            @map("attendee_email") @db.VarChar(255)
+  attendeeFirstName String?            @map("attendee_first_name") @db.VarChar(100)
+  attendeeLastName  String?            @map("attendee_last_name") @db.VarChar(100)
+  createdAt         DateTime           @default(now()) @map("created_at") @db.Timestamp
+  entryCode         String             @unique @map("entry_code") @db.VarChar(50)
+  entryType         EnumEntryEntryType @map("entry_type")
+  event             Event              @relation(fields: [eventId], references: [id])
+  eventId           String
+  id                String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  invitationEntry   InvitationEntry?
+  isValidated       Boolean            @default(false) @map("is_validated")
+  qrCode            String?            @map("qr_code") @db.Text
+  status            EnumEntryStatus    @default(active)
+  ticketEntry       TicketEntry?
+  ticketType        TicketType         @relation(fields: [ticketTypeId], references: [id])
+  ticketTypeId      String
+  updatedAt         DateTime           @updatedAt @map("updated_at") @db.Timestamp
+  validatedAt       DateTime?          @map("validated_at") @db.Timestamp
+
+  @@map("entries")
+}
+
+model TicketEntry {
+  entry      Entry    @relation(fields: [entryId], references: [id])
+  entryId    String   @unique
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pricePaid  Decimal  @map("price_paid") @db.Decimal(10, 2)
+  purchase   Purchase @relation(fields: [purchaseId], references: [id])
+  purchaseId String
+
+  @@map("ticket_entries")
+}
+
+model InvitationEntry {
+  entry              Entry             @relation(fields: [entryId], references: [id])
+  entryId            String            @unique
+  id                 String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  invitationConfig   InvitationConfig? @relation(fields: [invitationConfigId], references: [id])
+  invitationConfigId String?
+  inviterEmail       String            @map("inviter_email") @db.VarChar(255)
+  redeemedAt         DateTime?         @map("redeemed_at") @db.Timestamp
+  sentAt             DateTime?         @map("sent_at") @db.Timestamp
+
+  @@map("invitation_entries")
+}
+
+model Rrpp {
+  code                    String                      @unique @map("code") @db.VarChar(20)
+  commissions             RrppCommission[]
+  createdAt               DateTime                    @default(now()) @map("created_at") @db.Timestamp
+  email                   String                      @unique @map("email") @db.VarChar(255)
+  firstName               String                      @map("first_name") @db.VarChar(100)
+  id                      String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  isSupervisor            Boolean                     @default(false) @map("is_supervisor")
+  lastName                String                      @map("last_name") @db.VarChar(100)
+  liquidations            RrppLiquidation[]           @relation(name: "liquidations")
+  phone                   String?                     @db.VarChar(20)
+  purchases               Purchase[]
+  qrCode                  String?                     @map("qr_code") @db.Text
+  rewards                 RrppReward[]
+  rewardsEarned           RrppRewardEarned[]
+  rrppEvents              RrppEvent[]
+  rrppPromoters           RrppPromoter[]
+  subordinateCommissions  RrppSupervisorCommission[]  @relation(name: "subordinate")
+  subordinates            Rrpp[]                      @relation(name: "subordinates")
+  supervisionLiquidations RrppLiquidation[]           @relation(name: "supervisionLiquidations")
+  supervisor              Rrpp?                       @relation(name: "subordinates", fields: [supervisorId], references: [id])
+  supervisorId            String?
+  supervisorCommissions   RrppSupervisorCommission[]  @relation(name: "supervisorCommissions")
+  supervisorLiquidations  RrppSupervisorLiquidation[]
+  updatedAt               DateTime                    @updatedAt @map("updated_at") @db.Timestamp
+  userAccount             UserAccount?                @relation(fields: [userId], references: [id])
+  userId                  String?
+
+  @@map("rrpp")
+}
+
+model RrppPromoter {
+  assignedAt DateTime @default(now()) @map("assigned_at") @db.Timestamp
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamp
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  isActive   Boolean  @default(true) @map("is_active")
+  promoter   Promoter @relation(fields: [promoterId], references: [id])
+  promoterId String
+  rrpp       Rrpp     @relation(fields: [rrppId], references: [id])
+  rrppId     String
+
+  @@unique([rrppId, promoterId])
+  @@map("rrpp_promoters")
+}
+
+model RrppCommission {
+  commissionType  EnumRrppCommissionCommissionType @map("commission_type")
+  commissionValue Decimal                          @map("commission_value") @db.Decimal(10, 2)
+  createdAt       DateTime                         @default(now()) @map("created_at") @db.Timestamp
+  id              String                           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  promoter        Promoter                         @relation(fields: [promoterId], references: [id])
+  promoterId      String
+  rrpp            Rrpp                             @relation(fields: [rrppId], references: [id])
+  rrppId          String
+  ticketType      TicketType                       @relation(fields: [ticketTypeId], references: [id])
+  ticketTypeId    String
+
+  @@map("rrpp_commissions")
+}
+
+model RrppReward {
+  configField      RrppRewardConfig     @relation(fields: [configId], references: [id])
+  configId         String
+  createdAt        DateTime             @default(now()) @map("created_at") @db.Timestamp
+  earnedAt         DateTime             @default(now()) @map("earned_at") @db.Timestamp
+  event            Event                @relation(fields: [eventId], references: [id])
+  eventId          String
+  id               String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  quantity         Int                  @default(0) @map("earned_quantity")
+  redeemedQuantity Int                  @default(0) @map("redeemed_quantity")
+  rrpp             Rrpp                 @relation(fields: [rrppId], references: [id])
+  rrppId           String
+  status           EnumRrppRewardStatus @default(earned)
+  validatedAt      DateTime?            @map("validated_at") @db.Timestamp
+
+  @@map("rrpp_rewards")
+}
+
+model RrppRewardConfig {
+  createdAt        DateTime                       @default(now()) @map("created_at") @db.Timestamp
+  description      String                         @map("config_reward_description") @db.Text
+  event            Event                          @relation(fields: [eventId], references: [id])
+  eventId          String
+  id               String                         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  maxQuantity      Int                            @default(0) @map("config_max_quantity")
+  minSalesRequired Int                            @default(0) @map("config_min_sales_required")
+  requiresApproval Boolean                        @default(false) @map("config_requires_approval")
+  rewardType       EnumRrppRewardConfigRewardType @map("config_reward_type")
+  rewardValue      Int                            @default(0) @map("config_reward_value")
+  rewards          RrppReward[]
+  rewardsEarned    RrppRewardEarned[]
+  status           EnumRrppRewardConfigStatus     @default(active)
+  validFrom        DateTime?                      @map("config_valid_from") @db.Timestamp
+  validUntil       DateTime?                      @map("config_valid_until") @db.Timestamp
+
+  @@map("rrpp_reward_configs")
+}
+
+model RrppLiquidation {
+  createdAt             DateTime                           @default(now()) @map("created_at") @db.Timestamp
+  id                    String                             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  liquidationType       EnumRrppLiquidationLiquidationType @default(direct) @map("liquidation_type")
+  netAmountToPay        Decimal                            @map("net_amount_to_pay") @db.Decimal(10, 2)
+  periodEnd             DateTime                           @map("period_end") @db.Date
+  periodStart           DateTime                           @map("period_start") @db.Date
+  processedAt           DateTime?                          @map("processed_at") @db.Timestamp
+  reference             String                             @map("reference") @db.VarChar(50)
+  rrpp                  Rrpp                               @relation(name: "liquidations", fields: [rrppId], references: [id])
+  rrppId                String
+  supervisor            Rrpp?                              @relation(name: "supervisionLiquidations", fields: [supervisorId], references: [id])
+  supervisorId          String?
+  totalCommissionAmount Decimal                            @map("total_commission_amount") @db.Decimal(10, 2)
+  totalSalesAmount      Decimal                            @map("total_sales_amount") @db.Decimal(10, 2)
+
+  @@map("rrpp_liquidations")
+}
+
+model RrppSupervisorLiquidation {
+  createdAt                 DateTime                            @default(now()) @map("created_at") @db.Timestamp
+  id                        String                              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  netAmountToPay            Decimal                             @map("net_amount_to_pay") @db.Decimal(10, 2)
+  periodEnd                 DateTime                            @map("period_end") @db.Date
+  periodStart               DateTime                            @map("period_start") @db.Date
+  processedAt               DateTime?                           @map("processed_at") @db.Timestamp
+  reference                 String                              @map("reference") @db.VarChar(50)
+  status                    EnumRrppSupervisorLiquidationStatus @default(pending) @map("status")
+  supervisor                Rrpp                                @relation(fields: [supervisorId], references: [id])
+  supervisorId              String
+  totalSubordinateSales     Decimal                             @map("total_subordinate_sales") @db.Decimal(10, 2)
+  totalSupervisorCommission Decimal                             @map("total_supervisor_commission") @db.Decimal(10, 2)
+
+  @@map("rrpp_supervisor_liquidations")
+}
+
+model Address {
+  addressType      EnumAddressAddressType @map("address_type")
+  apartmentUnit    String?                @map("apartment_unit") @db.VarChar(20)
+  city             String                 @db.VarChar(100)
+  country          String                 @db.VarChar(2)
+  createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamp
+  customer         Customer?              @relation(fields: [customerId], references: [id])
+  customerId       String?
+  event            Event?                 @relation(fields: [eventId], references: [id])
+  eventId          String?
+  formattedAddress String?                @map("formatted_address") @db.Text
+  id               String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  isPrimary        Boolean                @default(false) @map("is_primary")
+  isValidated      Boolean                @default(false) @map("is_validated")
+  label            String?                @map("address_label") @db.VarChar(50)
+  latitude         Float?
+  longitude        Float?
+  postalCode       String                 @map("postal_code") @db.VarChar(20)
+  promoter         Promoter?              @relation(fields: [promoterId], references: [id])
+  promoterId       String?
+  stateProvince    String                 @map("state_province") @db.VarChar(100)
+  streetAddress    String                 @map("street_address") @db.VarChar(255)
+  streetNumber     String?                @map("street_number") @db.VarChar(20)
+  updatedAt        DateTime               @updatedAt @map("updated_at") @db.Timestamp
+
+  @@map("addresses")
+}
+
+model EventCancellation {
+  createdAt        DateTime                        @default(now()) @map("created_at") @db.Timestamp
+  event            Event                           @relation(fields: [eventId], references: [id])
+  eventId          String
+  id               String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  refundPercentage Decimal                         @map("refund_percentage") @db.Decimal(5, 2)
+  refundType       EnumEventCancellationRefundType @map("refund_type")
+
+  @@map("event_cancellations")
+}
+
+model PurchaseCancellation {
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  purchase     Purchase @relation(fields: [purchaseId], references: [id])
+  purchaseId   String   @unique
+  refundAmount Decimal  @map("refund_amount") @db.Decimal(10, 2)
+
+  @@map("purchase_cancellations")
+}
+
+model Purchase {
+  cancellation      PurchaseCancellation?
+  commissionAmount  Decimal?                      @map("commission_amount") @db.Decimal(10, 2)
+  createdAt         DateTime                      @default(now()) @map("created_at") @db.Timestamp
+  customer          Customer                      @relation(fields: [customerId], references: [id])
+  customerId        String
+  event             Event                         @relation(fields: [eventId], references: [id])
+  eventId           String
+  id                String                        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  liquidationStatus EnumPurchaseLiquidationStatus @default(pending) @map("liquidation_status")
+  paymentMethod     EnumPurchasePaymentMethod     @map("payment_method")
+  paymentStatus     EnumPurchasePaymentStatus     @default(pending)
+  promoter          Promoter?                     @relation(fields: [promoterId], references: [id])
+  promoterId        String?
+  purchaseType      EnumPurchasePurchaseType      @default(online) @map("purchase_type")
+  reference         String                        @unique @map("purchase_reference") @db.VarChar(50)
+  rrpp              Rrpp?                         @relation(fields: [rrppId], references: [id])
+  rrppId            String?
+  ticketEntries     TicketEntry[]
+  totalAmount       Decimal                       @map("total_amount") @db.Decimal(10, 2)
+  updatedAt         DateTime                      @updatedAt @map("updated_at") @db.Timestamp
+
+  @@map("purchases")
+}
+
+model UserAccount {
+  createdAt  DateTime              @default(now()) @map("created_at") @db.Timestamp
+  email      String                @unique @db.VarChar(255)
+  firstName  String                @map("first_name") @db.VarChar(100)
+  id         String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  keycloakId String                @unique @map("keycloak_user_id") @db.VarChar(255)
+  lastName   String                @map("last_name") @db.VarChar(100)
+  promoter   Promoter?             @relation(fields: [promoterId], references: [id])
+  promoterId String?
+  rrpp       Rrpp[]
+  status     EnumUserAccountStatus @default(active)
+  updatedAt  DateTime              @updatedAt @map("updated_at") @db.Timestamp
+
+  @@map("user_accounts")
+}
+
+model RrppEvent {
+  canGenerateReferralsOverride Boolean?            @map("can_generate_referrals_override")
+  canSellPhysicalOverride      Boolean?            @map("can_sell_physical_override")
+  createdAt                    DateTime            @default(now()) @map("created_at") @db.Timestamp
+  event                        Event               @relation(fields: [eventId], references: [id])
+  eventId                      String
+  id                           String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  rrpp                         Rrpp                @relation(fields: [rrppId], references: [id])
+  rrppId                       String
+  status                       EnumRrppEventStatus @default(active)
+
+  @@map("rrpp_events")
+}
+
+model PaymentMethod {
+  createdAt     DateTime                     @default(now()) @map("created_at") @db.Timestamp
+  gatewayConfig Json?                        @map("gateway_config")
+  gatewayType   EnumPaymentMethodGatewayType @map("gateway_type")
+  id            String                       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  isActive      Boolean                      @default(true) @map("is_active")
+  isDefault     Boolean                      @default(false) @map("is_default")
+  promoter      Promoter                     @relation(fields: [promoterId], references: [id])
+  promoterId    String
+
+  @@map("payment_methods")
+}
+
+model PriceTier {
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamp
+  endDate      DateTime?           @map("end_date") @db.Timestamp
+  id           String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String              @map("tier_name") @db.VarChar(255)
+  price        Decimal             @map("price") @db.Decimal(10, 2)
+  quantityFrom Int                 @default(0) @map("quantity_from")
+  quantityTo   Int?                @map("quantity_to")
+  startDate    DateTime?           @map("start_date") @db.Timestamp
+  status       EnumPriceTierStatus @default(active)
+  ticketType   TicketType          @relation(fields: [ticketTypeId], references: [id])
+  ticketTypeId String
+
+  @@map("price_tiers")
+}
+
+model RrppRewardEarned {
+  createdAt        DateTime                   @default(now()) @map("created_at") @db.Timestamp
+  earnedAt         DateTime                   @default(now()) @map("earned_at") @db.Timestamp
+  earnedQuantity   Int                        @default(0) @map("earned_quantity")
+  event            Event                      @relation(fields: [eventId], references: [id])
+  eventId          String
+  id               String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  redeemedQuantity Int                        @default(0) @map("redeemed_quantity")
+  rewardConfig     RrppRewardConfig           @relation(fields: [rewardConfigId], references: [id])
+  rewardConfigId   String
+  rrpp             Rrpp                       @relation(fields: [rrppId], references: [id])
+  rrppId           String
+  status           EnumRrppRewardEarnedStatus @default(earned)
+  validatedAt      DateTime?                  @map("validated_at") @db.Timestamp
+
+  @@map("rrpp_rewards_earned")
+}
+
+model Customer {
+  addresses   Address[]
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamp
+  dateOfBirth DateTime?  @map("date_of_birth") @db.Date
+  dniNif      String?    @map("dni_nif") @db.VarChar(20)
+  email       String     @unique @map("customer_email") @db.VarChar(255)
+  firstName   String     @map("first_name") @db.VarChar(100)
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  lastName    String     @map("last_name") @db.VarChar(100)
+  phone       String?    @db.VarChar(20)
+  purchases   Purchase[]
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamp
+
+  @@map("customers")
+}
+
+model Invitation {
+  attendeeName String?              @map("attendee_name") @db.VarChar(255)
+  code         String               @unique @map("invitation_code") @db.VarChar(50)
+  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamp
+  email        String               @db.VarChar(255)
+  event        Event                @relation(fields: [eventId], references: [id])
+  eventId      String
+  id           String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  redeemedAt   DateTime?            @map("redeemed_at") @db.Timestamp
+  sentAt       DateTime?            @map("sent_at") @db.Timestamp
+  status       EnumInvitationStatus @default(pending)
+  ticketType   TicketType           @relation(fields: [ticketTypeId], references: [id])
+  ticketTypeId String
+
+  @@map("invitations")
+}
+
+model InvitationConfig {
+  createdAt         DateTime                   @default(now()) @map("created_at") @db.Timestamp
+  description       String?                    @map("description") @db.Text
+  event             Event                      @relation(fields: [eventId], references: [id])
+  eventId           String
+  id                String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  invitationEntries InvitationEntry[]
+  maxInvitations    Int                        @default(0) @map("max_invitations")
+  name              String                     @map("invitation_type_name") @db.VarChar(255)
+  requiresApproval  Boolean                    @default(false) @map("requires_approval")
+  status            EnumInvitationConfigStatus @default(active)
+  ticketType        TicketType                 @relation(fields: [ticketTypeId], references: [id])
+  ticketTypeId      String
+  validFrom         DateTime?                  @map("valid_from") @db.Timestamp
+  validUntil        DateTime?                  @map("valid_until") @db.Timestamp
+
+  @@map("invitation_configs")
+}
+
+model TicketAvailability {
+  available    Int        @default(0) @map("available_quantity")
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reserved     Int        @default(0) @map("reserved_quantity")
+  sold         Int        @default(0) @map("sold_quantity")
+  ticketType   TicketType @relation(fields: [ticketTypeId], references: [id])
+  ticketTypeId String     @unique
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamp
+
+  @@map("ticket_availability")
+}
+
+model RrppSupervisorCommission {
+  commissionType  EnumRrppSupervisorCommissionCommissionType @map("commission_type")
+  commissionValue Decimal                                    @map("commission_value") @db.Decimal(10, 2)
+  createdAt       DateTime                                   @default(now()) @map("created_at") @db.Timestamp
+  id              String                                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  isActive        Boolean                                    @default(true) @map("is_active")
+  promoter        Promoter                                   @relation(fields: [promoterId], references: [id])
+  promoterId      String
+  subordinate     Rrpp                                       @relation(name: "subordinate", fields: [subordinateId], references: [id])
+  subordinateId   String
+  supervisor      Rrpp                                       @relation(name: "supervisorCommissions", fields: [supervisorId], references: [id])
+  supervisorId    String
+  ticketType      TicketType                                 @relation(fields: [ticketTypeId], references: [id])
+  ticketTypeId    String
+
+  @@unique([supervisorId, subordinateId, ticketTypeId])
+  @@map("rrpp_supervisor_commissions")
+}
+
+model User {
+  createdAt DateTime @default(now())
+  email     String?  @unique
+  firstName String?
+  id        String   @id @default(cuid())
+  lastName  String?
+  password  String
+  roles     Json
+  updatedAt DateTime @updatedAt
+  username  String   @unique
+}
+
+enum EnumPromoterStatus {
+  active
+  inactive
+  suspended
+}
+
+enum EnumPromoterConfigDefaultPaymentGateway {
+  stripe
+  square
+  redsys
+}
+
+enum EnumEventEventType {
+  single
+  recurring
+}
+
+enum EnumEventStatus {
+  draft
+  active
+  cancelled
+  completed
+}
+
+enum EnumEventVisibility {
+  public
+  private
+  scheduled
+}
+
+enum EnumTicketTypeStatus {
+  active
+  inactive
+  sold_out
+}
+
+enum EnumEntryEntryType {
+  paid_online
+  paid_physical
+  invitation
+  complimentary
+}
+
+enum EnumEntryStatus {
+  active
+  cancelled
+  refunded
+  expired
+  redeemed
+}
+
+enum EnumRrppCommissionCommissionType {
+  fixed
+  percentage
+}
+
+enum EnumRrppRewardStatus {
+  earned
+  redeemed
+  expired
+}
+
+enum EnumRrppRewardConfigRewardType {
+  free_ticket
+  discount
+  vip_access
+  merchandise
+  other
+}
+
+enum EnumRrppRewardConfigStatus {
+  active
+  inactive
+}
+
+enum EnumRrppLiquidationLiquidationType {
+  direct
+  supervised
+}
+
+enum EnumRrppSupervisorLiquidationStatus {
+  pending
+  processed
+  cancelled
+}
+
+enum EnumAddressAddressType {
+  billing
+  venue
+  shipping
+  other
+}
+
+enum EnumEventCancellationRefundType {
+  full
+  partial
+  none
+}
+
+enum EnumPurchaseLiquidationStatus {
+  pending
+  liquidated
+  cancelled
+}
+
+enum EnumPurchasePaymentMethod {
+  card
+  transfer
+  cash
+  other
+}
+
+enum EnumPurchasePaymentStatus {
+  pending
+  completed
+  failed
+  refunded
+}
+
+enum EnumPurchasePurchaseType {
+  online
+  physical
+  invitation
+}
+
+enum EnumUserAccountStatus {
+  active
+  inactive
+  suspended
+}
+
+enum EnumRrppEventStatus {
+  active
+  inactive
+}
+
+enum EnumPaymentMethodGatewayType {
+  stripe
+  square
+  redsys
+}
+
+enum EnumPriceTierStatus {
+  active
+  inactive
+}
+
+enum EnumRrppRewardEarnedStatus {
+  earned
+  redeemed
+  expired
+}
+
+enum EnumInvitationStatus {
+  pending
+  sent
+  redeemed
+  expired
+  cancelled
+}
+
+enum EnumInvitationConfigStatus {
+  active
+  inactive
+}
+
+enum EnumRrppSupervisorCommissionCommissionType {
+  fixed
+  percentage
+}

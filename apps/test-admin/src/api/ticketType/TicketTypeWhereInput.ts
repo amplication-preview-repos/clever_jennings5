@@ -1,0 +1,34 @@
+import { TicketAvailabilityWhereUniqueInput } from "../ticketAvailability/TicketAvailabilityWhereUniqueInput";
+import { DecimalFilter } from "../../util/DecimalFilter";
+import { DateTimeFilter } from "../../util/DateTimeFilter";
+import { StringNullableFilter } from "../../util/StringNullableFilter";
+import { EntryListRelationFilter } from "../entry/EntryListRelationFilter";
+import { EventWhereUniqueInput } from "../event/EventWhereUniqueInput";
+import { StringFilter } from "../../util/StringFilter";
+import { InvitationListRelationFilter } from "../invitation/InvitationListRelationFilter";
+import { InvitationConfigListRelationFilter } from "../invitationConfig/InvitationConfigListRelationFilter";
+import { BooleanFilter } from "../../util/BooleanFilter";
+import { DateTimeNullableFilter } from "../../util/DateTimeNullableFilter";
+import { PriceTierListRelationFilter } from "../priceTier/PriceTierListRelationFilter";
+import { RrppCommissionListRelationFilter } from "../rrppCommission/RrppCommissionListRelationFilter";
+import { RrppSupervisorCommissionListRelationFilter } from "../rrppSupervisorCommission/RrppSupervisorCommissionListRelationFilter";
+
+export type TicketTypeWhereInput = {
+  availability?: TicketAvailabilityWhereUniqueInput;
+  basePrice?: DecimalFilter;
+  createdAt?: DateTimeFilter;
+  description?: StringNullableFilter;
+  entries?: EntryListRelationFilter;
+  event?: EventWhereUniqueInput;
+  id?: StringFilter;
+  invitation?: InvitationListRelationFilter;
+  invitationConfigs?: InvitationConfigListRelationFilter;
+  isNominative?: BooleanFilter;
+  maxPurchaseDate?: DateTimeNullableFilter;
+  name?: StringFilter;
+  priceTiers?: PriceTierListRelationFilter;
+  rrppCommissions?: RrppCommissionListRelationFilter;
+  rrppSupervisorCommissions?: RrppSupervisorCommissionListRelationFilter;
+  status?: "active" | "inactive" | "sold_out";
+  updatedAt?: DateTimeFilter;
+};
