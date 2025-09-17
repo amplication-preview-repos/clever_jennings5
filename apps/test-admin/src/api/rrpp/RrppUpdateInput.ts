@@ -1,0 +1,36 @@
+import { RrppCommissionUpdateManyWithoutRrppsInput } from "./RrppCommissionUpdateManyWithoutRrppsInput";
+import { RrppLiquidationUpdateManyWithoutRrppsInput } from "./RrppLiquidationUpdateManyWithoutRrppsInput";
+import { PurchaseUpdateManyWithoutRrppsInput } from "./PurchaseUpdateManyWithoutRrppsInput";
+import { RrppRewardUpdateManyWithoutRrppsInput } from "./RrppRewardUpdateManyWithoutRrppsInput";
+import { RrppRewardEarnedUpdateManyWithoutRrppsInput } from "./RrppRewardEarnedUpdateManyWithoutRrppsInput";
+import { RrppEventUpdateManyWithoutRrppsInput } from "./RrppEventUpdateManyWithoutRrppsInput";
+import { RrppPromoterUpdateManyWithoutRrppsInput } from "./RrppPromoterUpdateManyWithoutRrppsInput";
+import { RrppSupervisorCommissionUpdateManyWithoutRrppsInput } from "./RrppSupervisorCommissionUpdateManyWithoutRrppsInput";
+import { RrppUpdateManyWithoutRrppsInput } from "./RrppUpdateManyWithoutRrppsInput";
+import { RrppWhereUniqueInput } from "./RrppWhereUniqueInput";
+import { RrppSupervisorLiquidationUpdateManyWithoutRrppsInput } from "./RrppSupervisorLiquidationUpdateManyWithoutRrppsInput";
+import { UserAccountWhereUniqueInput } from "../userAccount/UserAccountWhereUniqueInput";
+
+export type RrppUpdateInput = {
+  code?: string;
+  commissions?: RrppCommissionUpdateManyWithoutRrppsInput;
+  email?: string;
+  firstName?: string;
+  isSupervisor?: boolean;
+  lastName?: string;
+  liquidations?: RrppLiquidationUpdateManyWithoutRrppsInput;
+  phone?: string | null;
+  purchases?: PurchaseUpdateManyWithoutRrppsInput;
+  qrCode?: string | null;
+  rewards?: RrppRewardUpdateManyWithoutRrppsInput;
+  rewardsEarned?: RrppRewardEarnedUpdateManyWithoutRrppsInput;
+  rrppEvents?: RrppEventUpdateManyWithoutRrppsInput;
+  rrppPromoters?: RrppPromoterUpdateManyWithoutRrppsInput;
+  subordinateCommissions?: RrppSupervisorCommissionUpdateManyWithoutRrppsInput;
+  subordinates?: RrppUpdateManyWithoutRrppsInput;
+  supervisionLiquidations?: RrppLiquidationUpdateManyWithoutRrppsInput;
+  supervisor?: RrppWhereUniqueInput | null;
+  supervisorCommissions?: RrppSupervisorCommissionUpdateManyWithoutRrppsInput;
+  supervisorLiquidations?: RrppSupervisorLiquidationUpdateManyWithoutRrppsInput;
+  userAccount?: UserAccountWhereUniqueInput | null;
+};

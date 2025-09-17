@@ -1,0 +1,36 @@
+import { AddressListRelationFilter } from "../address/AddressListRelationFilter";
+import { StringNullableFilter } from "../../util/StringNullableFilter";
+import { PromoterConfigWhereUniqueInput } from "../promoterConfig/PromoterConfigWhereUniqueInput";
+import { DateTimeFilter } from "../../util/DateTimeFilter";
+import { StringFilter } from "../../util/StringFilter";
+import { EventListRelationFilter } from "../event/EventListRelationFilter";
+import { PaymentMethodListRelationFilter } from "../paymentMethod/PaymentMethodListRelationFilter";
+import { PurchaseListRelationFilter } from "../purchase/PurchaseListRelationFilter";
+import { RrppCommissionListRelationFilter } from "../rrppCommission/RrppCommissionListRelationFilter";
+import { RrppPromoterListRelationFilter } from "../rrppPromoter/RrppPromoterListRelationFilter";
+import { RrppSupervisorCommissionListRelationFilter } from "../rrppSupervisorCommission/RrppSupervisorCommissionListRelationFilter";
+import { UserAccountListRelationFilter } from "../userAccount/UserAccountListRelationFilter";
+
+export type PromoterWhereInput = {
+  addresses?: AddressListRelationFilter;
+  cifNif?: StringNullableFilter;
+  configField?: PromoterConfigWhereUniqueInput;
+  createdAt?: DateTimeFilter;
+  email?: StringFilter;
+  events?: EventListRelationFilter;
+  id?: StringFilter;
+  legalName?: StringNullableFilter;
+  logoUrl?: StringNullableFilter;
+  name?: StringFilter;
+  paymentMethods?: PaymentMethodListRelationFilter;
+  phone?: StringNullableFilter;
+  purchase?: PurchaseListRelationFilter;
+  rrppCommission?: RrppCommissionListRelationFilter;
+  rrppPromoters?: RrppPromoterListRelationFilter;
+  rrppSupervisorCommission?: RrppSupervisorCommissionListRelationFilter;
+  status?: "active" | "inactive" | "suspended";
+  subdomain?: StringFilter;
+  updatedAt?: DateTimeFilter;
+  userAccounts?: UserAccountListRelationFilter;
+  website?: StringNullableFilter;
+};

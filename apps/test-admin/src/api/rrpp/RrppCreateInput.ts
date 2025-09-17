@@ -1,0 +1,36 @@
+import { RrppCommissionCreateNestedManyWithoutRrppsInput } from "./RrppCommissionCreateNestedManyWithoutRrppsInput";
+import { RrppLiquidationCreateNestedManyWithoutRrppsInput } from "./RrppLiquidationCreateNestedManyWithoutRrppsInput";
+import { PurchaseCreateNestedManyWithoutRrppsInput } from "./PurchaseCreateNestedManyWithoutRrppsInput";
+import { RrppRewardCreateNestedManyWithoutRrppsInput } from "./RrppRewardCreateNestedManyWithoutRrppsInput";
+import { RrppRewardEarnedCreateNestedManyWithoutRrppsInput } from "./RrppRewardEarnedCreateNestedManyWithoutRrppsInput";
+import { RrppEventCreateNestedManyWithoutRrppsInput } from "./RrppEventCreateNestedManyWithoutRrppsInput";
+import { RrppPromoterCreateNestedManyWithoutRrppsInput } from "./RrppPromoterCreateNestedManyWithoutRrppsInput";
+import { RrppSupervisorCommissionCreateNestedManyWithoutRrppsInput } from "./RrppSupervisorCommissionCreateNestedManyWithoutRrppsInput";
+import { RrppCreateNestedManyWithoutRrppsInput } from "./RrppCreateNestedManyWithoutRrppsInput";
+import { RrppWhereUniqueInput } from "./RrppWhereUniqueInput";
+import { RrppSupervisorLiquidationCreateNestedManyWithoutRrppsInput } from "./RrppSupervisorLiquidationCreateNestedManyWithoutRrppsInput";
+import { UserAccountWhereUniqueInput } from "../userAccount/UserAccountWhereUniqueInput";
+
+export type RrppCreateInput = {
+  code: string;
+  commissions?: RrppCommissionCreateNestedManyWithoutRrppsInput;
+  email: string;
+  firstName: string;
+  isSupervisor: boolean;
+  lastName: string;
+  liquidations?: RrppLiquidationCreateNestedManyWithoutRrppsInput;
+  phone?: string | null;
+  purchases?: PurchaseCreateNestedManyWithoutRrppsInput;
+  qrCode?: string | null;
+  rewards?: RrppRewardCreateNestedManyWithoutRrppsInput;
+  rewardsEarned?: RrppRewardEarnedCreateNestedManyWithoutRrppsInput;
+  rrppEvents?: RrppEventCreateNestedManyWithoutRrppsInput;
+  rrppPromoters?: RrppPromoterCreateNestedManyWithoutRrppsInput;
+  subordinateCommissions?: RrppSupervisorCommissionCreateNestedManyWithoutRrppsInput;
+  subordinates?: RrppCreateNestedManyWithoutRrppsInput;
+  supervisionLiquidations?: RrppLiquidationCreateNestedManyWithoutRrppsInput;
+  supervisor?: RrppWhereUniqueInput | null;
+  supervisorCommissions?: RrppSupervisorCommissionCreateNestedManyWithoutRrppsInput;
+  supervisorLiquidations?: RrppSupervisorLiquidationCreateNestedManyWithoutRrppsInput;
+  userAccount?: UserAccountWhereUniqueInput | null;
+};

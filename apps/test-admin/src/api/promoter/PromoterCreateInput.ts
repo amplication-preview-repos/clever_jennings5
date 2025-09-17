@@ -1,0 +1,30 @@
+import { AddressCreateNestedManyWithoutPromotersInput } from "./AddressCreateNestedManyWithoutPromotersInput";
+import { PromoterConfigWhereUniqueInput } from "../promoterConfig/PromoterConfigWhereUniqueInput";
+import { EventCreateNestedManyWithoutPromotersInput } from "./EventCreateNestedManyWithoutPromotersInput";
+import { PaymentMethodCreateNestedManyWithoutPromotersInput } from "./PaymentMethodCreateNestedManyWithoutPromotersInput";
+import { PurchaseCreateNestedManyWithoutPromotersInput } from "./PurchaseCreateNestedManyWithoutPromotersInput";
+import { RrppCommissionCreateNestedManyWithoutPromotersInput } from "./RrppCommissionCreateNestedManyWithoutPromotersInput";
+import { RrppPromoterCreateNestedManyWithoutPromotersInput } from "./RrppPromoterCreateNestedManyWithoutPromotersInput";
+import { RrppSupervisorCommissionCreateNestedManyWithoutPromotersInput } from "./RrppSupervisorCommissionCreateNestedManyWithoutPromotersInput";
+import { UserAccountCreateNestedManyWithoutPromotersInput } from "./UserAccountCreateNestedManyWithoutPromotersInput";
+
+export type PromoterCreateInput = {
+  addresses?: AddressCreateNestedManyWithoutPromotersInput;
+  cifNif?: string | null;
+  configField?: PromoterConfigWhereUniqueInput | null;
+  email: string;
+  events?: EventCreateNestedManyWithoutPromotersInput;
+  legalName?: string | null;
+  logoUrl?: string | null;
+  name: string;
+  paymentMethods?: PaymentMethodCreateNestedManyWithoutPromotersInput;
+  phone?: string | null;
+  purchase?: PurchaseCreateNestedManyWithoutPromotersInput;
+  rrppCommission?: RrppCommissionCreateNestedManyWithoutPromotersInput;
+  rrppPromoters?: RrppPromoterCreateNestedManyWithoutPromotersInput;
+  rrppSupervisorCommission?: RrppSupervisorCommissionCreateNestedManyWithoutPromotersInput;
+  status: "active" | "inactive" | "suspended";
+  subdomain: string;
+  userAccounts?: UserAccountCreateNestedManyWithoutPromotersInput;
+  website?: string | null;
+};
